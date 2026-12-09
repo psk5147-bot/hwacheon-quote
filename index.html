@@ -60,6 +60,20 @@ function trackingPixelTag(trackId){
 }
 // 다운로드 링크를 Worker 경유 리다이렉트로 감싸서, 링크 클릭도 '열람'으로 기록되게 함
 // (네이버메일 등 일부 메일 클라이언트가 추적 픽셀 이미지를 프록시/캐시해서 안 잡히는 경우의 보조 신호)
+
+// PDF 업로드: 3번까지 재시도. 실패하면 빈 문자열(호출부에서 발송을 막음)
+async function uploadPdfRetry(blob, publicId, fname){
+  for(let i=0;i<3;i++){
+    try{
+      const fd=new FormData();fd.append("file",blob,fname);fd.append("upload_preset","hwacheon_quotes");fd.append("public_id",publicId);
+      const r=await fetch("https://api.cloudinary.com/v1_1/dlehtyeg6/raw/upload",{method:"POST",body:fd});
+      const j=await r.json(); if(j.secure_url) return j.secure_url; console.log("Cloudinary 오류:",j);
+    }catch(e){console.log("업로드 오류",e);}
+    await new Promise(r=>setTimeout(r,1500*(i+1)));
+  }
+  return "";
+}
+function safeId(s){return String(s||"").replace(/[^A-Za-z0-9_-]/g,"");}
 function trackedLink(trackId, url){
   if(!url) return url;
   if(!window.TRACK_BASE || window.TRACK_BASE.includes('YOUR-SUBDOMAIN')) return url; // 미배포 시 원본 링크 그대로
@@ -1843,12 +1857,9 @@ async function sendStatementEmail(){
     if(imgH<=pageH){pdf.addImage(imgData,'JPEG',0,0,pageW,imgH);}
     else{let y=0;while(y<imgH){pdf.addImage(imgData,'JPEG',0,-y,pageW,imgH);y+=pageH;if(y<imgH)pdf.addPage();}}
     const pdfBlob=pdf.output('blob');const ts=Date.now();
-    const formData=new FormData();
-    formData.append('file',pdfBlob,'statement.pdf');formData.append('upload_preset','hwacheon_quotes');
-    formData.append('public_id',`quotes/${d.docNo}_${d.company}_거래명세서_${ts}`);
-    const res=await fetch('https://api.cloudinary.com/v1_1/dlehtyeg6/raw/upload',{method:'POST',body:formData});
-    const json=await res.json();if(json.secure_url)pdfUrl=json.secure_url;
+    pdfUrl=await uploadPdfRetry(pdfBlob,`quotes/${safeId(d.docNo)}_statement_${ts}.pdf`,'statement.pdf');
   }catch(e){console.log('PDF 생성 실패',e);}
+  if(!pdfUrl){setBadge&&setBadge('');alert('❌ PDF 링크를 만들지 못해 발송을 멈췄습니다.\n깨진 링크로 보내지 않도록 막았어요.\n인터넷 연결을 확인하고 다시 눌러 주세요.');return;}
   const trackId=genTrackId(d.docNo);
   const params={to_email:d.email,to_name:d.person||d.company,company:d.company,doc_no:d.docNo,doc_date:d.date,total:comma(total),manager:isGwajang?'문상록 과장':'문형록 대표',manager_mobile:mobile,pdf_url:pdfUrl?trackedLink(trackId,pdfUrl):'(링크 생성 실패)',doc_type:'거래명세서',tracking_pixel:trackingPixelTag(trackId)};
   emailjs.send('service_1kdhkid','template_fdtn3vj',params)
@@ -3045,27 +3056,14 @@ async function sendEmail(){
     const ts = Date.now();
     const publicId = `quotes/${d.docNo}_${d.company}_견적서_${ts}`;
 
-    const formData = new FormData();
-    formData.append('file', pdfBlob, 'quote.pdf');
-    formData.append('upload_preset', UPLOAD_PRESET);
-    formData.append('public_id', publicId);
-
-    const res = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD_NAME}/raw/upload`, {
-      method: 'POST',
-      body: formData
-    });
-    const json = await res.json();
-    if(json.secure_url){
-      pdfUrl = json.secure_url;
-      console.log('PDF 업로드 완료:', pdfUrl);
-    }else{
-      console.log('Cloudinary 오류:', json);
-    }
+    pdfUrl = await uploadPdfRetry(pdfBlob, `quotes/${safeId(d.docNo)}_quote_${ts}.pdf`, 'quote.pdf');
+    if(pdfUrl) console.log('PDF 업로드 완료:', pdfUrl);
   }catch(e){
     console.log('PDF 생성 실패:', e);
     pdfUrl = '';
   }
 
+  if(!pdfUrl){try{setBadge('');}catch(e){} alert('❌ PDF 링크를 만들지 못해 발송을 멈췄습니다.\n깨진 링크로 보내지 않도록 막았어요.\n인터넷 연결을 확인하고 다시 눌러 주세요.');return;}
   const trackId=genTrackId(d.docNo);
   const params={
     to_email:d.email,
