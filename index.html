@@ -76,7 +76,8 @@ async function uploadPdfRetry(blob, publicId, fname){
 function safeId(s){return String(s||"").replace(/[^A-Za-z0-9_-]/g,"");}
 function trackedLink(trackId, url){
   if(!url) return url;
-  if(!window.TRACK_BASE || window.TRACK_BASE.includes('YOUR-SUBDOMAIN')) return url; // 미배포 시 원본 링크 그대로
+  // 2026-12-11: 거래처 메일 보안이 workers.dev 경유 링크를 막아 '못 읽는다'는 문제 → PDF 원본 링크로 바로 연결(열람은 픽셀로만 확인)
+  return url;
   return `${window.TRACK_BASE}/l/${encodeURIComponent(trackId)}?u=${encodeURIComponent(url)}`;
 }
 // 여러 trackId의 열람 상태를 한 번에 조회해서 캐시에 채워줌
