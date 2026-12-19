@@ -1873,8 +1873,31 @@ async function sendStatementEmail(){
     .catch(e=>{alert('❌ 발송 실패: '+(e.text||e.message||e));});
 }
 // 문자 발송: 쿨SMS(솔라피) API로 직접 발송 (예전 방식 유지). 실패하면 문자 앱을 열어 내용을 채워준다.
-window.SMS_ENDPOINT='';
+// 2026-12-19: 문자는 먼저 화천 문자 서버(키는 서버에만 보관)로 보낸다.
+// 서버에 새 키가 아직 안 들어갔거나 서버에 닿지 않을 때만 예전 방식으로 보낸다 (사장님이 키를 바꾸기 전까지 끊김 없이).
+window.SMS_ENDPOINT='https://chatbot-tawny-six-65.vercel.app/api/sms';
 async function smsSend(tel,text){
+  const to=String(tel||'').replace(/[^0-9]/g,'');
+  if(!to){alert('연락처가 올바르지 않습니다.');return false;}
+  let token=null;
+  try{ const u=window._auth&&window._auth.currentUser; if(u) token=await u.getIdToken(); }catch(e){}
+  if(token&&window.SMS_ENDPOINT){
+    let res=null,json={};
+    try{
+      res=await fetch(window.SMS_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({to,text}),signal:AbortSignal.timeout(20000)});
+      json=await res.json().catch(()=>({}));
+    }catch(e){ res=null; }
+    if(res&&res.ok&&json.ok){alert('✅ 문자 발송 완료!\n'+tel);return true;}
+    if(res&&json.code&&json.code!=='NOT_CONFIGURED'&&json.code!=='LIMITER_UNAVAILABLE'&&json.code!=='AUTH_UNAVAILABLE'){
+      alert('❌ 문자 발송 실패: '+(json.error||json.code)+'\n문자 앱으로 대신 보내시려면 확인을 눌러주세요.');
+      try{await navigator.clipboard.writeText(text);}catch(e){}
+      window.location.href='sms:'+to+'?&body='+encodeURIComponent(text);
+      return false;
+    }
+  }
+  return smsSendLegacy(tel,text);
+}
+async function smsSendLegacy(tel,text){
   const to=String(tel||'').replace(/[^0-9]/g,'');
   if(!to){alert('연락처가 올바르지 않습니다.');return false;}
   const API_KEY='NCSFE0G6RDWZYKWE';const API_SECRET='VFP7K7WMPKQYPWZ8ZTJW8CYCUIPQTAA4';
