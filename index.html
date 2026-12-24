@@ -109,46 +109,65 @@ function readBadgeHtml(trackId){
 }
 </script>
 <script type="module">
-  import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+  // 문서함·거래처 실시간 동기화.
+  // 로그인 정보가 있는 기본 앱(window._db)으로 듣는다. 로그인 없이도(규칙이 열려 있는 동안) 그대로 동작하고,
+  // 규칙이 잠긴 뒤에는 로그인하지 않은 기기에 로그인 창을 띄운다.
+  const F = window._fbFns, auth = window._auth, db = window._db;
+  let unsubDocs = null, unsubCusts = null, started = false;
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyDGxFBHkjxfeDgdMK2ktPiUuXn9YPWO7xU",
-    authDomain: "hwacheon-quote.firebaseapp.com",
-    projectId: "hwacheon-quote",
-    storageBucket: "hwacheon-quote.firebasestorage.app",
-    messagingSenderId: "893820206009",
-    appId: "1:893820206009:web:c0b55e88a0a14877669468"
-  };
+  function stopLive(){
+    try{ if(unsubDocs) unsubDocs(); }catch(e){}
+    try{ if(unsubCusts) unsubCusts(); }catch(e){}
+    unsubDocs = null; unsubCusts = null;
+  }
+  function liveErr(what, err){
+    console.log(what+' 실시간 동기화 중단', err && err.code);
+    if(typeof htcAuthErr==='function') htcAuthErr(err, '문서함과 거래처를 보려면 로그인해 주세요.', true);
+  }
+  function startLive(){
+    stopLive(); started = true;
+    try{
+      unsubDocs = F.onSnapshot(F.query(F.collection(db,'quotes'), F.orderBy('savedAt','desc')), snap => {
+        const c = {};
+        snap.forEach(d => { c['htc_doc_'+d.id] = d.data(); });
+        _docsCache = c;
+        if(document.getElementById('panel-docs')?.classList.contains('active') && typeof renderDocs==='function') renderDocs();
+        if(document.getElementById('panel-customers')?.classList.contains('active') && typeof renderCustomers==='function') renderCustomers();
+      }, err => liveErr('문서', err));
+    }catch(e){ console.log('문서 리스너 실패', e); }
+    try{
+      unsubCusts = F.onSnapshot(F.collection(db,'customers'), snap => {
+        const a = [];
+        snap.forEach(d => { a.push(d.data()); });
+        _custsCache = a;
+        if(document.getElementById('panel-customers')?.classList.contains('active') && typeof renderCustomers==='function') renderCustomers();
+      }, err => liveErr('거래처', err));
+    }catch(e){ console.log('거래처 리스너 실패', e); }
+  }
+  window._startLive = startLive;
 
-  const app2 = initializeApp(firebaseConfig, "app2");
-  const db2 = getFirestore(app2);
-
-  // 바로 메인 앱 표시
-  document.getElementById('login-screen').style.display='none';
-  document.getElementById('main-app').style.display='block';
-
-  // Firestore 실시간 리스너 (quotes)
+  // 로그인 상태가 정해진 뒤(이 기기에 저장된 로그인 복원 포함) 동기화를 시작한다.
+  const fallback = setTimeout(() => { if(!started) startLive(); }, 4000);
   try{
-    const q = query(collection(db2,'quotes'), orderBy('savedAt','desc'));
-    onSnapshot(q, (snap) => {
-      _docsCache = {};
-      snap.forEach(d => { _docsCache['htc_doc_'+d.id] = d.data(); });
-      if(document.getElementById('panel-docs')?.classList.contains('active')){
-        if(typeof renderDocs==='function') renderDocs();
+    F.onAuthStateChanged(auth, user => {
+      clearTimeout(fallback);
+      window._htcDeniedWarned = false;
+      if(typeof renderAuthChip==='function') renderAuthChip();
+      if(user && typeof hideLogin==='function') hideLogin();
+      const first = !started;
+      if(!first && !user){
+        // 로그아웃: 화면에 남은 자료를 비운다 (규칙이 열려 있으면 곧바로 다시 채워진다)
+        _docsCache = {}; _custsCache = [];
+        if(document.getElementById('panel-docs')?.classList.contains('active') && typeof renderDocs==='function') renderDocs();
+        if(document.getElementById('panel-customers')?.classList.contains('active') && typeof renderCustomers==='function') renderCustomers();
       }
-      if(typeof setBadge==='function') setBadge('동기화됨 ✓');
-    });
-  }catch(e){ console.log('문서 리스너 실패', e); }
-
-  // Firestore 실시간 리스너 (customers)
-  try{
-    onSnapshot(collection(db2,'customers'), (snap) => {
-      _custsCache = [];
-      snap.forEach(d => { _custsCache.push(d.data()); });
-      if(typeof renderCustomers==='function') renderCustomers();
-    });
-  }catch(e){ console.log('거래처 리스너 실패', e); }
+      startLive();
+      if(!first && user){
+        if(typeof loadFirestoreCusts==='function') loadFirestoreCusts();
+        if(document.getElementById('panel-docs')?.classList.contains('active') && typeof loadFirestoreDocs==='function') loadFirestoreDocs().then(()=>{ if(typeof renderDocs==='function') renderDocs(); });
+      }
+    }, err => { clearTimeout(fallback); console.log('로그인 상태 확인 실패', err && err.code); if(!started) startLive(); });
+  }catch(e){ clearTimeout(fallback); console.log('로그인 상태 확인 실패', e); if(!started) startLive(); }
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>견적서 관리</title>
@@ -833,7 +852,22 @@ if('serviceWorker' in navigator){
 </head>
 <body>
 
-<!-- 로그인 화면 -->
+<!-- 로그인 창 (닫을 수 있음. 한 번 로그인하면 이 기기에 유지) -->
+<div class="modal-overlay" id="modal-login">
+  <div class="modal-box" style="max-width:420px">
+    <h3>견적서 앱 로그인</h3>
+    <div id="login-msg" style="font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:12px;white-space:pre-line">한 번 로그인하면 이 기기에서는 계속 유지됩니다.</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="form-group"><label>이메일</label><input id="login-email" type="email" autocomplete="username" inputmode="email" autocapitalize="off" spellcheck="false"></div>
+      <div class="form-group"><label>비밀번호</label><input id="login-pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    </div>
+    <div id="login-err" style="display:none;color:var(--danger);font-size:13px;margin-top:10px"></div>
+    <div class="modal-footer">
+      <button class="btn-sm" onclick="hideLogin()">닫기</button>
+      <button class="btn-sm btn-primary" id="login-btn" onclick="doLogin()">로그인</button>
+    </div>
+  </div>
+</div>
 
 <!-- 메인 앱 -->
 <div id="main-app" style="display:block">
@@ -841,6 +875,8 @@ if('serviceWorker' in navigator){
   <div class="appbar-top">
     <div class="logo">견적서 관리</div>
     <div class="appbar-right">
+      <span id="auth-email" style="display:none;font-size:12px;color:var(--muted);max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></span>
+      <button id="auth-btn" onclick="authBtnClick()" class="ab-btn">로그인</button>
       <button id="install-btn" onclick="installApp()" class="ab-btn ab-install" style="display:none">📲</button>
     </div>
   </div>
@@ -1185,6 +1221,7 @@ if('serviceWorker' in navigator){
   <div id="cust-summary"></div>
   <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center">
     <button class="btn-sm btn-primary" onclick="openSaveCust()">＋ 거래처 추가</button>
+    <button class="btn-sm" onclick="findDupCusts()">중복 찾기</button>
     <input type="text" id="cust-search-main" placeholder="🔍 거래처 검색" oninput="renderCustomers()" style="border:1px solid var(--border);border-radius:4px;padding:6px 10px;font-family:var(--font);font-size:13px;flex:1;min-width:120px">
   </div>
   <div id="dup-cust-banner" style="display:none;background:#fff3cd;border:1px solid #ffc107;border-radius:6px;padding:10px 14px;margin-bottom:12px;font-size:13px"></div>
@@ -1295,18 +1332,22 @@ let _docsCache={}, _custsCache=[];
 // ════════════════════════════════════
 // 초기화
 // ════════════════════════════════════
+// 오늘 날짜(한국 시간, YYYY-MM-DD). 기기 시간대와 관계없이 한국 날짜를 쓴다.
+function todayKST(){
+  const p=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+  const g=t=>p.find(x=>x.type===t).value;
+  return g('year')+'-'+g('month')+'-'+g('day');
+}
 function _init(){
-  document.getElementById('q-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('q-date').value=todayKST();
   genDocNo();
   renderItems();
   calcTotals();
   // 거래명세서 초기화
   genSDocNo();
-  document.getElementById('s-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('s-date').value=todayKST();
   // 앱 시작 시 거래처 미리 로드
   loadFirestoreCusts();
-  // 거래처 중복 자동 정리 (앱 로드 후 캐시 채워지면 실행)
-  setTimeout(autoCleanDupCusts, 5000);
 }
 if(document.readyState==='complete'||document.readyState==='interactive'){
   setTimeout(_init, 0);
@@ -1315,8 +1356,7 @@ if(document.readyState==='complete'||document.readyState==='interactive'){
 }
 
 function genDocNo(){
-  const d=new Date();
-  const no=`HTC-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${100+Math.floor(Math.random()*900)}`;
+  const no=`HTC-${todayKST().replace(/-/g,'')}-${100+Math.floor(Math.random()*900)}`;
   document.getElementById('q-no').value=no;
   docId=docId||no;
 }
@@ -1446,8 +1486,7 @@ function setSFormData(d){
   renderSItems();calcSTotals();
 }
 function genSDocNo(){
-  const d=new Date();
-  const no=`MS-${d.getFullYear()}${p2(d.getMonth()+1)}${p2(d.getDate())}-${100+Math.floor(Math.random()*900)}`;
+  const no=`MS-${todayKST().replace(/-/g,'')}-${100+Math.floor(Math.random()*900)}`;
   document.getElementById('s-no').value=no;
   sDocId=no;
   return no;
@@ -1461,7 +1500,7 @@ function newStatementDoc(){
   document.getElementById('s-manager-sel').value='문형록';
   document.getElementById('s-manager-custom-wrap').style.display='none';
   genSDocNo();
-  document.getElementById('s-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('s-date').value=todayKST();
   renderSItems();calcSTotals();
   isDirty=false;
 }
@@ -1623,7 +1662,7 @@ function applyQuoteDoc(key){
   // 품목 복사
   sItems=(d.items||[]).map(it=>({...it}));
   genSDocNo();
-  document.getElementById('s-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('s-date').value=todayKST();
   renderSItems();calcSTotals();
   isDirty=true;
   closeModal('modal-load-quote-doc');
@@ -1649,10 +1688,17 @@ function openLoadCustForStatement(){_custTarget='statement';renderCustSearch();o
 // 거래명세서 저장
 window._loadedDocNo=null; window._sentMeta=null;
 const EMAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+// 할인액: 원 단위로 반올림하고 0 ~ 공급가액 범위로 제한한다 (합계에 소수·음수가 생기지 않게)
+function discAmount(supply,on,val,type){
+  if(!on) return 0;
+  const dv=parseFloat(val)||0;
+  const a=Math.round(type==='pct'?supply*dv/100:dv);
+  if(!(a>0)) return 0;
+  return Math.min(a,Math.max(0,supply));
+}
 function calcDocTotal(d){
-  const supply=(d.items||[]).reduce((s,it)=>s+(+it.qty||0)*(+it.price||0),0);
-  let discAmt=0;
-  if(d.optDisc){const dv=parseFloat(d.discVal)||0;discAmt=d.discType==='pct'?supply*dv/100:dv;}
+  const supply=Math.round((d.items||[]).reduce((s,it)=>s+(+it.qty||0)*(+it.price||0),0));
+  const discAmt=discAmount(supply,d.optDisc,d.discVal,d.discType);
   const after=supply-discAmt;
   const vat=d.optVat?Math.round(after*.1):0;
   let total=after+vat; if(d.optTrunc)total=Math.floor(total/10)*10;
@@ -1683,21 +1729,35 @@ async function mergePrev(data){
   return data;
 }
 function saveDraftLocal(data){try{localStorage.setItem('htc_unsaved_'+data.docNo,JSON.stringify(data));}catch(e){}}
+// 발송 뒤 자동 저장이 실패하면: 화면에 알리고, 기기에 임시 보관하고, [저장] 버튼으로 다시 저장할 수 있게 한다
+function silentSaveFailed(data,err){
+  setBadge('⚠️ 저장 실패');saveDraftLocal(data);isDirty=true;
+  const meta={};['trackId','emailSentAt','emailTo','smsSentAt'].forEach(k=>{if(data[k]!==undefined)meta[k]=data[k];});
+  window._retryMeta={docNo:data.docNo,meta};
+  if(!htcAuthErr(err,'발송은 됐지만 문서함에 저장하지 못했습니다.\n로그인한 뒤 [저장] 버튼을 눌러 주세요. 작성 내용은 화면에 그대로 있습니다.'))
+    alert('⚠️ 발송은 됐지만 문서함 저장에 실패했습니다.\n인터넷 연결을 확인하고 [저장] 버튼을 눌러 주세요.\n(작성 내용은 화면에 그대로 남아 있습니다)');
+}
+function retryMetaFor(docNo){const r=window._retryMeta;return (r&&r.docNo===docNo)?r.meta:{};}
+function saveFailed(data,err){
+  setBadge('⚠️ 저장 실패');saveDraftLocal(data);
+  if(!htcAuthErr(err,'저장하려면 로그인해 주세요.\n로그인한 뒤 저장 버튼을 다시 누르면 됩니다. 작성 내용은 화면에 그대로 있습니다.'))
+    alert('❌ 저장에 실패했습니다.\n인터넷 연결을 확인하고 저장 버튼을 다시 눌러 주세요.\n(작성 내용은 화면에 그대로 남아 있습니다)');
+}
 async function saveDocSilent(trackId){
   const d=getFormData();
   const company=d.company||'거래처';
   const firstItem=d.items&&d.items.length>0?d.items[0].name:'';
   const fileName=firstItem?`${company}_${firstItem}_견적서`:`${company}_견적서`;
-  const data={...d,savedAt:new Date().toISOString(),fileName,...(window._sentMeta||{})};
+  const data={...d,savedAt:new Date().toISOString(),fileName,...retryMetaFor(d.docNo),...(window._sentMeta||{})};
   window._sentMeta=null;
   if(trackId) data.trackId=trackId;
   await mergePrev(data);
   setBadge('저장 중...');
   try{
     const {doc,setDoc,collection}=window._fbFns;
-    await setDoc(doc(collection(window._db,'quotes'),d.docNo),data);
-    setBadge('저장됨 ✓');window._loadedDocNo=d.docNo;
-  }catch(e){setBadge('⚠️ 오프라인 저장');console.log('자동저장 실패',e);}
+    await htcWrite(setDoc(doc(collection(window._db,'quotes'),d.docNo),data));
+    setBadge('저장됨 ✓');window._loadedDocNo=d.docNo;window._retryMeta=null;
+  }catch(e){console.log('자동저장 실패',e);silentSaveFailed(data,e);return;}
   if(d.company) autoRegisterCust(d.company,d.person,d.tel,getEmail());
 }
 async function saveStatementSilent(trackId){
@@ -1705,16 +1765,16 @@ async function saveStatementSilent(trackId){
   const company=d.company||'거래처';
   const firstItem=d.items&&d.items.length>0?d.items[0].name:'';
   const fileName=firstItem?`${company}_${firstItem}_거래명세서`:`${company}_거래명세서`;
-  const data={...d,savedAt:new Date().toISOString(),fileName,docType:'statement',...(window._sentMeta||{})};
+  const data={...d,savedAt:new Date().toISOString(),fileName,docType:'statement',...retryMetaFor(d.docNo),...(window._sentMeta||{})};
   window._sentMeta=null;
   if(trackId) data.trackId=trackId;
   await mergePrev(data);
   setBadge('저장 중...');
   try{
     const {doc,setDoc,collection}=window._fbFns;
-    await setDoc(doc(collection(window._db,'quotes'),d.docNo),data);
-    setBadge('저장됨 ✓');window._loadedDocNo=d.docNo;
-  }catch(e){setBadge('⚠️ 오프라인 저장');console.log('자동저장 실패',e);}
+    await htcWrite(setDoc(doc(collection(window._db,'quotes'),d.docNo),data));
+    setBadge('저장됨 ✓');window._loadedDocNo=d.docNo;window._retryMeta=null;
+  }catch(e){console.log('자동저장 실패',e);silentSaveFailed(data,e);return;}
   if(d.company){const custs=getCusts();if(!custs.find(c=>c.company===d.company&&(c.person||'')===(d.person||'')))saveCustToFirestore({id:Date.now(),company:d.company,person:d.person||'',tel:d.tel||'',email:d.email||'',addr:''});}
 }
 async function saveStatementDoc(){
@@ -1724,22 +1784,21 @@ async function saveStatementDoc(){
   const company=d.company||'거래처';
   const firstItem=d.items&&d.items.length>0?d.items[0].name:'';
   const fileName=firstItem?`${company}_${firstItem}_거래명세서`:`${company}_거래명세서`;
-  const data={...d,savedAt:new Date().toISOString(),fileName,docType:'statement'};
+  const data={...d,savedAt:new Date().toISOString(),fileName,docType:'statement',...retryMetaFor(d.docNo)};
   await mergePrev(data);
   setBadge('저장 중...');
-  let ok=false;
+  let ok=false,err=null;
   try{
     const {doc,setDoc,collection}=window._fbFns;
-    await setDoc(doc(collection(window._db,'quotes'),d.docNo),data);
+    await htcWrite(setDoc(doc(collection(window._db,'quotes'),d.docNo),data));
     ok=true;
-  }catch(e){console.log('Firestore 저장 실패',e);}
+  }catch(e){err=e;console.log('Firestore 저장 실패',e);}
   if(ok){
-    setBadge('저장됨 ✓');isDirty=false;window._loadedDocNo=d.docNo;
+    setBadge('저장됨 ✓');isDirty=false;window._loadedDocNo=d.docNo;window._retryMeta=null;
     if(d.company){const custs=getCusts();if(!custs.find(c=>c.company===d.company&&(c.person||'')===(d.person||'')))saveCustToFirestore({id:Date.now(),company:d.company,person:d.person||'',tel:d.tel||'',email:d.email||'',addr:''});}
     alert('저장되었습니다:\n'+fileName+(u.changed?'\n\n※ 문서번호가 기존 문서와 겹쳐 새 번호('+d.docNo+')로 저장했습니다.':''));
   } else {
-    setBadge('⚠️ 저장 실패');saveDraftLocal(data);
-    alert('❌ 저장에 실패했습니다.\n인터넷 연결을 확인하고 저장 버튼을 다시 눌러 주세요.\n(작성 내용은 화면에 그대로 남아 있습니다)');
+    saveFailed(data,err);
   }
 }
 // 거래명세서 미리보기 빌드
@@ -2180,12 +2239,8 @@ function upd(i,f,v){
 // 합계
 // ════════════════════════════════════
 function calcTotals(){
-  let supply=items.reduce((s,it)=>s+it.qty*it.price,0);
-  let discAmt=0;
-  if(document.getElementById('opt-disc').checked){
-    const dv=parseFloat(document.getElementById('disc-val').value)||0;
-    discAmt=document.getElementById('disc-type').value==='pct'?supply*dv/100:dv;
-  }
+  let supply=Math.round(items.reduce((s,it)=>s+it.qty*it.price,0));
+  const discAmt=discAmount(supply,document.getElementById('opt-disc').checked,document.getElementById('disc-val').value,document.getElementById('disc-type').value);
   const after=supply-discAmt;
   const vat=document.getElementById('opt-vat').checked?Math.round(after*.1):0;
   let total=after+vat;
@@ -2292,7 +2347,7 @@ function newDoc(){
   document.getElementById('q-manager-custom').style.display='none';
   setEmail('');
   genDocNo();
-  document.getElementById('q-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('q-date').value=todayKST();
   renderItems();calcTotals();
   isDirty=false;
 }
@@ -2340,7 +2395,7 @@ function renderDocs(){
   else if(_docsSort==='name') entries.sort((a,b)=>((a[1].company||'~').localeCompare(b[1].company||'~','ko'))||((b[1].savedAt||'')>(a[1].savedAt||'')?1:-1));
   else entries.sort((a,b)=>((b[1].savedAt||'')>(a[1].savedAt||''))?1:-1);
   /* 상단 요약 */
-  const monthKey=new Date().toISOString().slice(0,7);
+  const monthKey=todayKST().slice(0,7);
   const useStmt=_docsFilter==='statement';
   const base=entries.filter(([k,v])=>useStmt?v.docType==='statement':v.docType!=='statement');
   const sumAmt=base.reduce((s,[k,v])=>s+tot(v),0);
@@ -2394,11 +2449,11 @@ function cloneDoc(key){
   window._loadedDocNo=null;
   if(d.docType==='statement'){
     setSFormData(d);setDocType('statement');
-    genSDocNo();document.getElementById('s-date').value=new Date().toISOString().slice(0,10);
+    genSDocNo();document.getElementById('s-date').value=todayKST();
     showTab('statement',document.querySelectorAll('#appbar .tabs button')[1]);
   } else {
     setFormData(d);setDocType('quote');
-    docId=null;genDocNo();document.getElementById('q-date').value=new Date().toISOString().slice(0,10);
+    docId=null;genDocNo();document.getElementById('q-date').value=todayKST();
     showTab('quote',document.querySelectorAll('#appbar .tabs button')[0]);
   }
   isDirty=true;
@@ -2439,11 +2494,11 @@ async function delDoc(key){
   const docNo=key.replace('htc_doc_','');
   try{
     const {doc,deleteDoc,collection}=window._fbFns;
-    await deleteDoc(doc(collection(window._db,'quotes'),docNo));
+    await htcWrite(deleteDoc(doc(collection(window._db,'quotes'),docNo)));
     // 즉시 캐시에서 제거 후 UI 갱신
     delete _docsCache[key];
     renderDocs();
-  }catch(e){console.log('삭제 실패',e);alert('삭제에 실패했습니다.');}
+  }catch(e){console.log('삭제 실패',e);if(!htcAuthErr(e,'삭제하려면 로그인해 주세요.'))alert('삭제에 실패했습니다.');}
 }
 
 // ════════════════════════════════════
@@ -2458,7 +2513,7 @@ function openSaveCust(){
   document.getElementById('mc-addr').value=document.getElementById('c-addr').value;
   openModal('modal-save-cust');
 }
-function saveCust(){
+async function saveCust(){
   const name=document.getElementById('mc-co').value.trim();
   if(!name){alert('거래처명을 입력해주세요.');return;}
   const custs=getCusts();
@@ -2470,7 +2525,7 @@ function saveCust(){
   // 거래처명+담당자 동일한 경우 자동 업데이트 (id 유지)
   const ex=custs.findIndex(c=>c.company===name&&(c.person||'')===nc.person);
   if(ex>=0) nc.id=custs[ex].id;
-  saveCustToFirestore(nc);
+  if(!(await saveCustToFirestore(nc))) return;
   closeModal('modal-save-cust');
   alert('저장되었습니다.');
 }
@@ -2605,28 +2660,30 @@ async function delDupCusts(){
     sorted.slice(1).forEach(c=>toDelete.push(c));
   });
   if(!toDelete.length){alert('삭제할 중복이 없습니다.');return;}
-  if(!confirm(`중복 거래처 ${toDelete.length}건을 삭제하시겠습니까?`))return;
+  if(!confirm(`중복 거래처 ${toDelete.length}건을 삭제하시겠습니까?\n(거래처명과 담당자가 같은 것 중 가장 최근 1건만 남깁니다. 되돌릴 수 없습니다)`))return;
   const {doc,deleteDoc,collection}=window._fbFns;
+  let done=0,failed=0,lastErr=null;
   for(const c of toDelete){
     try{
-      await deleteDoc(doc(collection(window._db,'customers'),String(c.id)));
-      _custsCache=_custsCache.filter(x=>x.id!==c.id);
-    }catch(e){console.log('삭제 실패',c.id,e);}
+      await htcWrite(deleteDoc(doc(collection(window._db,'customers'),String(c.id))));
+      _custsCache=_custsCache.filter(x=>x.id!==c.id);done++;
+    }catch(e){failed++;lastErr=e;console.log('삭제 실패',c.id,e);}
   }
   document.getElementById('dup-cust-banner').style.display='none';
   renderCustomers();
-  alert(`✅ 중복 거래처 ${toDelete.length}건 삭제 완료`);
+  if(failed){ if(!htcAuthErr(lastErr,'삭제하려면 로그인해 주세요.')) alert(`⚠️ ${done}건 삭제, ${failed}건은 삭제하지 못했습니다. 인터넷 연결을 확인해 주세요.`); }
+  else alert(`✅ 중복 거래처 ${done}건 삭제 완료`);
 }
 function applyCustSwitch(id){applyCust(id);showTab('quote',document.querySelector('#appbar .tabs button'));}
 async function delCust(id){
   if(!confirm('거래처를 삭제하시겠습니까?'))return;
   try{
     const {doc,deleteDoc,collection}=window._fbFns;
-    await deleteDoc(doc(collection(window._db,'customers'),String(id)));
+    await htcWrite(deleteDoc(doc(collection(window._db,'customers'),String(id))));
     // 즉시 캐시에서 제거 후 UI 갱신
     _custsCache=_custsCache.filter(c=>c.id!==id);
     renderCustomers();
-  }catch(e){console.log('거래처 삭제 실패',e);alert('삭제에 실패했습니다.');}
+  }catch(e){console.log('거래처 삭제 실패',e);if(!htcAuthErr(e,'삭제하려면 로그인해 주세요.'))alert('삭제에 실패했습니다.');}
 }
 
 // ════════════════════════════════════
@@ -2652,9 +2709,8 @@ function stampToSquare(src, size){
 
 function buildPreview(){
   const d=getFormData();
-  let supply=d.items.reduce((s,it)=>s+it.qty*it.price,0);
-  let discAmt=0;
-  if(d.optDisc){const dv=parseFloat(d.discVal)||0;discAmt=d.discType==='pct'?supply*dv/100:dv;}
+  let supply=Math.round(d.items.reduce((s,it)=>s+it.qty*it.price,0));
+  const discAmt=discAmount(supply,d.optDisc,d.discVal,d.discType);
   const after=supply-discAmt;
   const vat=d.optVat?Math.round(after*.1):0;
   let total=after+vat;
@@ -2855,35 +2911,62 @@ document.querySelectorAll('.modal-overlay').forEach(m=>{
 // ════════════════════════════════════
 // 로그인 / 로그아웃
 // ════════════════════════════════════
-function doLogin(){
+// 권한(로그인) 오류인지
+function htcIsDenied(e){const m=String((e&&(e.code||e.message))||'');return /permission|unauthenticated/i.test(m);}
+function showLogin(msg){
+  const m=document.getElementById('modal-login'); if(!m) return;
+  document.getElementById('login-msg').textContent=msg||'한 번 로그인하면 이 기기에서는 계속 유지됩니다.';
+  document.getElementById('login-err').style.display='none';
+  openModal('modal-login');
+}
+function hideLogin(){
+  const p=document.getElementById('login-pw'); if(p) p.value='';
+  closeModal('modal-login');
+}
+// 권한 오류면 안내(로그인 안 된 기기는 로그인 창)하고 true, 다른 오류면 false
+function htcAuthErr(e,msg,quiet){
+  if(!htcIsDenied(e)) return false;
+  const u=window._auth&&window._auth.currentUser;
+  if(!u){ showLogin(msg); return true; }
+  if(quiet&&window._htcDeniedWarned) return true;
+  window._htcDeniedWarned=true;
+  alert('이 계정('+(u.email||'')+')은 사용 권한이 없습니다.\n대표 또는 문과장 계정으로 다시 로그인해 주세요.');
+  return true;
+}
+// 서버 저장·삭제가 오래 확인되지 않으면(인터넷 끊김 등) 실패로 알린다
+function htcWrite(p,ms){
+  return new Promise((res,rej)=>{
+    const t=setTimeout(()=>rej(Object.assign(new Error('저장 확인 시간 초과'),{code:'app/timeout'})),ms||15000);
+    Promise.resolve(p).then(v=>{clearTimeout(t);res(v);},e=>{clearTimeout(t);rej(e);});
+  });
+}
+async function doLogin(){
   const email=document.getElementById('login-email').value.trim();
   const pw=document.getElementById('login-pw').value;
-  const err=document.getElementById('login-err');
+  const err=document.getElementById('login-err'), btn=document.getElementById('login-btn');
+  const say=t=>{err.textContent=t;err.style.display='block';};
   err.style.display='none';
-  if(!email||!pw){err.textContent='이메일과 비밀번호를 입력하세요.';err.style.display='block';return;}
-  window._fbFns.signInWithEmailAndPassword(window._auth,email,pw)
-    .then(uc=>{
-      document.getElementById('login-screen').style.opacity='0';document.getElementById('login-screen').style.pointerEvents='none';
-      document.getElementById('main-app').style.display='block';
-      document.getElementById('user-info').textContent=uc.user.email;
-      // 실시간 리스너는 onAuthStateChanged에서 이미 시작됨
-      // 명시적으로 1회 로드도 실행
-      loadFirestoreDocs();
-      loadFirestoreCusts();
-        })
-    .catch(e=>{
-      err.textContent='이메일 또는 비밀번호가 올바르지 않습니다.';
-      err.style.display='block';
-    });
+  if(!email||!pw){say('이메일과 비밀번호를 입력하세요.');return;}
+  if(!window._fbFns||!window._auth){say('로그인 도구를 불러오는 중입니다. 잠시 후 다시 눌러 주세요.');return;}
+  btn.disabled=true;
+  try{
+    await window._fbFns.signInWithEmailAndPassword(window._auth,email,pw);
+    hideLogin();
+  }catch(e){
+    const c=String((e&&e.code)||'');
+    say(c.includes('network')?'인터넷 연결을 확인해 주세요.':c.includes('too-many-requests')?'잠시 후 다시 시도해 주세요.':'이메일 또는 비밀번호가 올바르지 않습니다.');
+  }finally{btn.disabled=false;}
 }
-
-function doLogout(){
-  if(!confirm('로그아웃 하시겠습니까?'))return;
-  window._authHandled = false;
-  window._fbFns.signOut(window._auth).then(()=>{
-    document.getElementById('login-screen').style.opacity='1';document.getElementById('login-screen').style.pointerEvents='auto';
-    document.getElementById('main-app').style.display='none';
-  });
+async function doLogout(){
+  if(!confirm('이 기기에서 로그아웃 하시겠습니까?'))return;
+  try{await window._fbFns.signOut(window._auth);}catch(e){alert('로그아웃에 실패했습니다. 잠시 후 다시 시도해 주세요.');}
+}
+function authBtnClick(){ if(window._auth&&window._auth.currentUser) doLogout(); else showLogin(); }
+function renderAuthChip(){
+  const u=window._auth&&window._auth.currentUser;
+  const e=document.getElementById('auth-email'), b=document.getElementById('auth-btn'); if(!e||!b) return;
+  e.textContent=u?(u.email||''):''; e.style.display=u?'':'none'; e.title=u?(u.email||''):'';
+  b.textContent=u?'로그아웃':'로그인';
 }
 
 // ════════════════════════════════════
@@ -2896,22 +2979,21 @@ async function saveDoc(){
   const company=d.company||'거래처';
   const firstItem=d.items&&d.items.length>0?d.items[0].name:'';
   const fileName=firstItem?`${company}_${firstItem}_견적서`:`${company}_견적서`;
-  const data={...d,savedAt:new Date().toISOString(),fileName};
+  const data={...d,savedAt:new Date().toISOString(),fileName,...retryMetaFor(d.docNo)};
   await mergePrev(data);
   setBadge('저장 중...');
-  let ok=false;
+  let ok=false,err=null;
   try{
     const {doc,setDoc,collection}=window._fbFns;
-    await setDoc(doc(collection(window._db,'quotes'),d.docNo),data);
+    await htcWrite(setDoc(doc(collection(window._db,'quotes'),d.docNo),data));
     ok=true;
-  }catch(e){console.log('Firestore 저장 실패',e);}
+  }catch(e){err=e;console.log('Firestore 저장 실패',e);}
   if(ok){
-    setBadge('저장됨 ✓');isDirty=false;window._loadedDocNo=d.docNo;
+    setBadge('저장됨 ✓');isDirty=false;window._loadedDocNo=d.docNo;window._retryMeta=null;
     if(d.company) autoRegisterCust(d.company, d.person, d.tel, getEmail());
     alert('저장되었습니다:\n'+fileName+(u.changed?'\n\n※ 문서번호가 기존 문서와 겹쳐 새 번호('+d.docNo+')로 저장했습니다.':''));
   } else {
-    setBadge('⚠️ 저장 실패');saveDraftLocal(data);
-    alert('❌ 저장에 실패했습니다.\n인터넷 연결을 확인하고 저장 버튼을 다시 눌러 주세요.\n(작성 내용은 화면에 그대로 남아 있습니다)');
+    saveFailed(data,err);
   }
 }
 
@@ -2932,7 +3014,7 @@ async function loadFirestoreDocs(){
     const snap=await getDocs(q);
     _docsCache={};
     snap.forEach(d=>{_docsCache['htc_doc_'+d.id]=d.data();});
-  }catch(e){console.log('Firestore 로드 실패',e);}
+  }catch(e){console.log('Firestore 로드 실패',e);htcAuthErr(e,'문서함을 보려면 로그인해 주세요.',true);}
 }
 
 async function loadFirestoreCusts(){
@@ -2943,35 +3025,11 @@ async function loadFirestoreCusts(){
     const snap=await getDocs(collection(db,'customers'));
     _custsCache=[];
     snap.forEach(d=>{_custsCache.push(d.data());});
-  }catch(e){console.log('거래처 로드 실패',e);}
+  }catch(e){console.log('거래처 로드 실패',e);htcAuthErr(e,'거래처를 보려면 로그인해 주세요.',true);}
 }
 
-// 앱 로드 시 자동 중복 거래처 정리
-async function autoCleanDupCusts(){
-  const custs=getCusts();
-  if(!custs.length) return;
-  const groups={};
-  custs.forEach(c=>{
-    const key=(c.company||'').trim()+'||'+(c.person||'').trim();
-    if(!groups[key]) groups[key]=[];
-    groups[key].push(c);
-  });
-  const toDelete=[];
-  Object.values(groups).forEach(arr=>{
-    if(arr.length<=1) return;
-    const sorted=[...arr].sort((a,b)=>b.id-a.id);
-    sorted.slice(1).forEach(c=>toDelete.push(c));
-  });
-  if(!toDelete.length) return;
-  const {doc,deleteDoc,collection}=window._fbFns;
-  for(const c of toDelete){
-    try{
-      await deleteDoc(doc(collection(window._db,'customers'),String(c.id)));
-      _custsCache=_custsCache.filter(x=>x.id!==c.id);
-    }catch(e){console.log('중복 거래처 자동 삭제 실패',c.id,e);}
-  }
-  console.log(`중복 거래처 ${toDelete.length}건 자동 정리 완료`);
-}
+// (2026-12-24) 앱을 열 때 중복 거래처를 묻지 않고 지우던 자동 정리는 없앴다.
+// 중복은 거래처 관리의 [중복 찾기]에서 목록을 확인하고 직접 눌러야만 지워진다.
 
 // 거래처 자동 등록 공통 함수 - 거래처명+담당자 조합으로 중복 방지
 function autoRegisterCust(company, person, tel, email){
@@ -2981,11 +3039,18 @@ function autoRegisterCust(company, person, tel, email){
   if(ex) return; // 이미 동일한 거래처+담당자 존재
   saveCustToFirestore({id:Date.now(),company,person:person||'',tel:tel||'',email:email||'',addr:''});
 }
+// 저장되면 true. 실패하면 화면에 알리고 false
 async function saveCustToFirestore(cust){
   try{
     const {doc,setDoc,collection}=window._fbFns;
-    await setDoc(doc(collection(window._db,'customers'),String(cust.id)),cust);
-  }catch(e){console.log('거래처 저장 실패',e);}
+    await htcWrite(setDoc(doc(collection(window._db,'customers'),String(cust.id)),cust));
+    return true;
+  }catch(e){
+    console.log('거래처 저장 실패',e);
+    if(!htcAuthErr(e,'거래처를 저장하려면 로그인해 주세요.'))
+      alert('❌ 거래처 저장에 실패했습니다: '+(cust.company||'')+'\n인터넷 연결을 확인하고 거래처 관리에서 다시 저장해 주세요.');
+    return false;
+  }
 }
 
 // ════════════════════════════════════
@@ -3004,9 +3069,8 @@ async function sendEmail(){
   setBadge('PDF 생성 중...');
 
   // 합계 계산
-  let supply=d.items.reduce((s,it)=>s+it.qty*it.price,0);
-  let discAmt=0;
-  if(d.optDisc){const dv=parseFloat(d.discVal)||0;discAmt=d.discType==='pct'?supply*dv/100:dv;}
+  let supply=Math.round(d.items.reduce((s,it)=>s+it.qty*it.price,0));
+  const discAmt=discAmount(supply,d.optDisc,d.discVal,d.discType);
   const after=supply-discAmt;
   const vat=d.optVat?Math.round(after*.1):0;
   let total=after+vat;
