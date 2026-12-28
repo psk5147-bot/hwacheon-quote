@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         화천 구글 캘린더
 @namespace    hwacheonetc
-@version      1.0.1
+@version      1.0.2
 @description  넘치는 날에 마우스를 대면 일정이 펼쳐지고, 일정을 오른쪽 클릭하면 완료 버튼이 나옵니다.
 @author       화천이티씨
 @updateURL    https://psk5147-bot.github.io/hwacheon-quote/cal/hwacheon-calendar.user.css
@@ -383,11 +383,11 @@ html,body{height:4000px!important;overflow:hidden!important}
 .FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]):has([data-eventchip]:nth-child(15)) .KF4T6b>span[aria-hidden=true],.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]):has([data-eventchip]:nth-child(15)) .KF4T6b>span[aria-hidden=true] *{font-size:12px!important;line-height:1.2!important}
 }
 /* 일정 오른쪽 클릭: 맨 위 큰 완료 버튼(=흑연 색). Apps Script "캘린더 완료 자동"이 ✓를 붙이고 색을 되돌린다 */
-[role=menu][data-eid]:has([data-color="#C2C2C2"]){padding-top:60px!important;max-height:none!important}
+[role=menu][data-eid]:has(:is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"])){padding-top:60px!important;max-height:none!important}
 [role=menu][data-eid] :is(.FXrAUc,.B7PAmc,.WQPNJc,.lQkgyb){position:static!important}
-[role=menu][data-eid] [data-color="#C2C2C2"]{position:absolute!important;top:8px;left:8px;width:calc(100% - 16px)!important;height:44px!important;margin:0!important;border-radius:10px!important;background:#1a73e8!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;z-index:5}
-[role=menu][data-eid] [data-color="#C2C2C2"]>*{display:none!important}
-[role=menu][data-eid] [data-color="#C2C2C2"]::before{content:"✓ 완료 / 완료 취소";color:#fff;font-size:16px;font-weight:700;opacity:1;position:static;border:0;background:none;width:auto;height:auto}
-[role=menu][data-eid] [data-color="#C2C2C2"]:hover{background:#0b57d0!important}
+[role=menu][data-eid] :is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"]){position:absolute!important;top:8px;left:8px;width:calc(100% - 16px)!important;height:44px!important;margin:0!important;border-radius:10px!important;background:#1a73e8!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;z-index:5}
+[role=menu][data-eid] :is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"])>*{display:none!important}
+[role=menu][data-eid] :is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"])::before{content:"✓ 완료 / 완료 취소";color:#fff;font-size:16px;font-weight:700;opacity:1;position:static;border:0;background:none;width:auto;height:auto}
+[role=menu][data-eid] :is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"]):hover{background:#0b57d0!important}
 
 }
