@@ -1,0 +1,393 @@
+/* ==UserStyle==
+@name         화천 구글 캘린더
+@namespace    hwacheonetc
+@version      1.0.0
+@description  넘치는 날에 마우스를 대면 일정이 펼쳐지고, 일정을 오른쪽 클릭하면 완료 버튼이 나옵니다.
+@author       화천이티씨
+@updateURL    https://psk5147-bot.github.io/hwacheon-quote/cal/hwacheon-calendar.user.css
+==/UserStyle== */
+@-moz-document domain("calendar.google.com") {
+/* 구글이 하루 일정을 전부 불러오게 함(더보기 없앰). 화면은 원래 크기로 */
+html,body{height:4000px!important;overflow:hidden!important}
+.mXmivb{height:calc(100vh - 80px)!important}
+/* 월간: 줄 높이는 똑같이 나누고 넘치는 일정은 가려 둠 */
+.kbf0gd:has(>.FLFkR){overflow:clip}
+.kbf0gd>.FLFkR{flex:1 1 0!important;min-height:0!important;height:auto!important}
+.kbf0gd>.FLFkR>.T3BIT{min-height:0!important;overflow:clip}
+.kbf0gd>.FLFkR .PTdDEc{height:100%!important}
+/* 창 높이·주 수마다 보이는 개수가 달라 자동 생성. 넘치는 날만 "더 있음"과 --more */
+@media (max-height:412.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(2)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+2){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(2)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(2))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(2)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(2)){position:relative!important}
+}
+@media (min-height:413px) and (max-height:492.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(3)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+3){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(3)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(3))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(3)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(3)){position:relative!important}
+}
+@media (min-height:493px) and (max-height:572.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(4)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+4){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(4)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(4))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(4)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(4)){position:relative!important}
+}
+@media (min-height:573px) and (max-height:652.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(5)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+5){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(5)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(5))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(5)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(5)){position:relative!important}
+}
+@media (min-height:653px) and (max-height:732.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(6)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+6){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(6)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(6))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(6)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(6)){position:relative!important}
+}
+@media (min-height:733px) and (max-height:812.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(7)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+7){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(7)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(7))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(7)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(7)){position:relative!important}
+}
+@media (min-height:813px) and (max-height:892.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(8)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+8){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(8)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(8))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(8)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(8)){position:relative!important}
+}
+@media (min-height:893px) and (max-height:972.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(9)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+9){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(9)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(9))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(9)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(9)){position:relative!important}
+}
+@media (min-height:973px) and (max-height:1052.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(10)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+10){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(10)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(10))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(10)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(10)){position:relative!important}
+}
+@media (min-height:1053px) and (max-height:1132.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(11)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+11){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(11)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(11))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(11)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(11)){position:relative!important}
+}
+@media (min-height:1133px) and (max-height:1212.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(12)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+12){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(12)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(12))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(12)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(12)){position:relative!important}
+}
+@media (min-height:1213px) and (max-height:1292.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(13)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+13){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(13)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(13))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(13)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(13)){position:relative!important}
+}
+@media (min-height:1293px) and (max-height:1372.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(14)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+14){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(14)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(14))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(14)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(14)){position:relative!important}
+}
+@media (min-height:1373px) and (max-height:1452.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(15)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+15){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(15)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(15))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(15)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(15)){position:relative!important}
+}
+@media (min-height:1453px) and (max-height:1532.98px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(16)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+16){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(16)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(16))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(16)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(16)){position:relative!important}
+}
+@media (min-height:1533px){
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(17)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+17){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))):has([role=gridcell]:hover [data-eventchip]:nth-child(17)),.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(17))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(17)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(17)){position:relative!important}
+}
+@media (max-height:486.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(2)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+2){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(2)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(2))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(2)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(2)){position:relative!important}
+}
+@media (min-height:487px) and (max-height:586.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(3)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+3){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(3)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(3))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(3)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(3)){position:relative!important}
+}
+@media (min-height:587px) and (max-height:686.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(4)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+4){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(4)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(4))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(4)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(4)){position:relative!important}
+}
+@media (min-height:687px) and (max-height:786.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(5)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+5){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(5)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(5))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(5)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(5)){position:relative!important}
+}
+@media (min-height:787px) and (max-height:886.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(6)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+6){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(6)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(6))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(6)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(6)){position:relative!important}
+}
+@media (min-height:887px) and (max-height:986.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(7)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+7){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(7)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(7))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(7)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(7)){position:relative!important}
+}
+@media (min-height:987px) and (max-height:1086.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(8)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+8){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(8)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(8))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(8)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(8)){position:relative!important}
+}
+@media (min-height:1087px) and (max-height:1186.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(9)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+9){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(9)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(9))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(9)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(9)){position:relative!important}
+}
+@media (min-height:1187px) and (max-height:1286.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(10)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+10){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(10)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(10))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(10)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(10)){position:relative!important}
+}
+@media (min-height:1287px) and (max-height:1386.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(11)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+11){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(11)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(11))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(11)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(11)){position:relative!important}
+}
+@media (min-height:1387px) and (max-height:1486.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(12)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+12){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(12)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(12))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(12)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(12)){position:relative!important}
+}
+@media (min-height:1487px) and (max-height:1586.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(13)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+13){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(13)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(13))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(13)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(13)){position:relative!important}
+}
+@media (min-height:1587px) and (max-height:1686.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(14)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+14){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(14)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(14))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(14)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(14)){position:relative!important}
+}
+@media (min-height:1687px) and (max-height:1786.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(15)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+15){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(15)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(15))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(15)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(15)){position:relative!important}
+}
+@media (min-height:1787px) and (max-height:1886.98px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(16)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+16){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(16)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(16))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(16)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(16)){position:relative!important}
+}
+@media (min-height:1887px){
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(17)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+17){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6))):has([role=gridcell]:hover [data-eventchip]:nth-child(17)),.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(17))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(17)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(5)):not(:has(>.FLFkR:nth-child(6)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(17)){position:relative!important}
+}
+@media (max-height:560.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(2)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+2){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(2)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(2))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(2)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(2)){position:relative!important}
+}
+@media (min-height:561px) and (max-height:680.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(3)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+3){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(3)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(3))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(3)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(3)){position:relative!important}
+}
+@media (min-height:681px) and (max-height:800.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(4)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+4){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(4)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(4))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(4)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(4)){position:relative!important}
+}
+@media (min-height:801px) and (max-height:920.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(5)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+5){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(5)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(5))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(5)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(5)){position:relative!important}
+}
+@media (min-height:921px) and (max-height:1040.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(6)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+6){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(6)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(6))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(6)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(6)){position:relative!important}
+}
+@media (min-height:1041px) and (max-height:1160.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(7)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+7){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(7)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(7))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(7)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(7)){position:relative!important}
+}
+@media (min-height:1161px) and (max-height:1280.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(8)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+8){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(8)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(8))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(8)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(8)){position:relative!important}
+}
+@media (min-height:1281px) and (max-height:1400.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(9)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+9){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(9)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(9))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(9)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(9)){position:relative!important}
+}
+@media (min-height:1401px) and (max-height:1520.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(10)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+10){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(10)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(10))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(10)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(10)){position:relative!important}
+}
+@media (min-height:1521px) and (max-height:1640.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(11)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+11){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(11)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(11))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(11)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(11)){position:relative!important}
+}
+@media (min-height:1641px) and (max-height:1760.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(12)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+12){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(12)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(12))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(12)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(12)){position:relative!important}
+}
+@media (min-height:1761px) and (max-height:1880.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(13)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+13){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(13)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(13))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(13)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(13)){position:relative!important}
+}
+@media (min-height:1881px) and (max-height:2000.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(14)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+14){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(14)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(14))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(14)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(14)){position:relative!important}
+}
+@media (min-height:2001px) and (max-height:2120.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(15)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+15){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(15)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(15))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(15)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(15)){position:relative!important}
+}
+@media (min-height:2121px) and (max-height:2240.98px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(16)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+16){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(16)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(16))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(16)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(16)){position:relative!important}
+}
+@media (min-height:2241px){
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:has([data-eventchip]:nth-child(17)){--more:1}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:not(:hover) [data-eventchip]:nth-child(n+17){visibility:hidden}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7))):has([role=gridcell]:hover [data-eventchip]:nth-child(17)),.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(17))>.T3BIT{overflow:visible!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR:has([role=gridcell]:hover [data-eventchip]:nth-child(17)){z-index:50!important}
+.kbf0gd:has(>.FLFkR:nth-child(6)):not(:has(>.FLFkR:nth-child(7)))>.FLFkR [role=gridcell]:hover:has([data-eventchip]:nth-child(17)){position:relative!important}
+}
+/* "더 있음"인 날에 마우스를 올리면 그날 일정 전부 */
+.kbf0gd{--rows:5}
+.kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))){--rows:4}
+.kbf0gd:has(>.FLFkR:nth-child(6)){--rows:6}
+@container style(--more:1){
+.FLFkR [role=gridcell]:not(:hover)::after{content:"▼ 더 있음";position:absolute;bottom:0;width:13.9%;height:26px;background:#fff;font-size:12px;font-weight:700;line-height:20px;padding-left:7px;box-sizing:border-box;z-index:20;pointer-events:none}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){position:absolute!important;top:-4px;left:0;width:100%;max-height:calc(100vh - 90px);overflow-y:auto;box-sizing:border-box;padding:5px;background:#fff;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 4000px rgba(0,0,0,.28);z-index:60}
+.FLFkR [role=gridcell]:nth-child(n+5):hover>div[role=presentation]{left:auto!important;right:0}
+.FLFkR:nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]{top:auto!important;bottom:0}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid])>*{position:relative!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;margin:0 0 2px!important;padding:0!important}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]) .KF4T6b{position:relative!important;height:auto!important;min-height:19px;width:100%!important;box-sizing:border-box;padding:1px 7px!important;margin:0!important;align-items:center}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]) .KF4T6b>span[aria-hidden=true],.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]) .KF4T6b>span[aria-hidden=true] *{height:auto!important;max-height:none!important;white-space:normal!important;overflow:visible!important;font-size:12.5px!important;line-height:1.25!important;word-break:keep-all;overflow-wrap:anywhere}
+/* 판이 창 밖으로 안 나가게 줄 위치에 맞춰 최대 높이 */
+.FLFkR:nth-child(1):nth-last-child(n+3) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * (var(--rows) - 0) / var(--rows) - 10px)!important}
+.FLFkR:nth-child(1):nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * 1 / var(--rows) + 20px)!important}
+.FLFkR:nth-child(2):nth-last-child(n+3) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * (var(--rows) - 1) / var(--rows) - 10px)!important}
+.FLFkR:nth-child(2):nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * 2 / var(--rows) + 20px)!important}
+.FLFkR:nth-child(3):nth-last-child(n+3) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * (var(--rows) - 2) / var(--rows) - 10px)!important}
+.FLFkR:nth-child(3):nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * 3 / var(--rows) + 20px)!important}
+.FLFkR:nth-child(4):nth-last-child(n+3) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * (var(--rows) - 3) / var(--rows) - 10px)!important}
+.FLFkR:nth-child(4):nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * 4 / var(--rows) + 20px)!important}
+.FLFkR:nth-child(5):nth-last-child(n+3) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * (var(--rows) - 4) / var(--rows) - 10px)!important}
+.FLFkR:nth-child(5):nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * 5 / var(--rows) + 20px)!important}
+.FLFkR:nth-child(6):nth-last-child(n+3) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * (var(--rows) - 5) / var(--rows) - 10px)!important}
+.FLFkR:nth-child(6):nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){max-height:calc((100vh - 117px) * 6 / var(--rows) + 20px)!important}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]) .KF4T6b,.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]) .KF4T6b *{text-align:left!important}
+/* 하루 15개가 넘으면 글자를 조금 줄임 */
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]):has([data-eventchip]:nth-child(15)) .KF4T6b{min-height:18px;padding:1px 7px!important}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]):has([data-eventchip]:nth-child(15)) .KF4T6b>span[aria-hidden=true],.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]):has([data-eventchip]:nth-child(15)) .KF4T6b>span[aria-hidden=true] *{font-size:12px!important;line-height:1.2!important}
+}
+/* 일정 오른쪽 클릭: 맨 위 큰 완료 버튼(=흑연 색). Apps Script "캘린더 완료 자동"이 ✓를 붙이고 색을 되돌린다 */
+[role=menu][data-eid]:has([data-color="#C2C2C2"]){padding-top:60px!important;max-height:none!important}
+[role=menu][data-eid] :is(.FXrAUc,.B7PAmc,.WQPNJc,.lQkgyb){position:static!important}
+[role=menu][data-eid] [data-color="#C2C2C2"]{position:absolute!important;top:8px;left:8px;width:calc(100% - 16px)!important;height:44px!important;margin:0!important;border-radius:10px!important;background:#1a73e8!important;display:flex!important;align-items:center;justify-content:center;cursor:pointer;z-index:5}
+[role=menu][data-eid] [data-color="#C2C2C2"]>*{display:none!important}
+[role=menu][data-eid] [data-color="#C2C2C2"]::before{content:"✓ 완료 / 완료 취소";color:#fff;font-size:16px;font-weight:700;opacity:1;position:static;border:0;background:none;width:auto;height:auto}
+[role=menu][data-eid] [data-color="#C2C2C2"]:hover{background:#0b57d0!important}
+
+}
