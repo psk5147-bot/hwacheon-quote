@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         화천 구글 캘린더
 @namespace    hwacheonetc
-@version      1.0.0
+@version      1.0.1
 @description  넘치는 날에 마우스를 대면 일정이 펼쳐지고, 일정을 오른쪽 클릭하면 완료 버튼이 나옵니다.
 @author       화천이티씨
 @updateURL    https://psk5147-bot.github.io/hwacheon-quote/cal/hwacheon-calendar.user.css
@@ -357,8 +357,8 @@ html,body{height:4000px!important;overflow:hidden!important}
 .kbf0gd:has(>.FLFkR:nth-child(4)):not(:has(>.FLFkR:nth-child(5))){--rows:4}
 .kbf0gd:has(>.FLFkR:nth-child(6)){--rows:6}
 @container style(--more:1){
-.FLFkR [role=gridcell]:not(:hover)::after{content:"▼ 더 있음";position:absolute;bottom:0;width:13.9%;height:26px;background:#fff;font-size:12px;font-weight:700;line-height:20px;padding-left:7px;box-sizing:border-box;z-index:20;pointer-events:none}
-.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){position:absolute!important;top:-4px;left:0;width:100%;max-height:calc(100vh - 90px);overflow-y:auto;box-sizing:border-box;padding:5px;background:#fff;border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 4000px rgba(0,0,0,.28);z-index:60}
+.FLFkR [role=gridcell]:not(:hover)::after{content:"▼ 더 있음";position:absolute;bottom:0;width:13.9%;height:26px;background:var(--gm3-sys-color-surface,#fff);color:var(--gm3-sys-color-on-surface,#1f1f1f);font-size:12px;font-weight:700;line-height:20px;padding-left:7px;box-sizing:border-box;z-index:20;pointer-events:none}
+.FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid]){position:absolute!important;top:-4px;left:0;width:100%;max-height:calc(100vh - 90px);overflow-y:auto;box-sizing:border-box;padding:5px;background:var(--gm3-sys-color-surface,#fff);border-radius:9px;box-shadow:0 4px 18px rgba(0,0,0,.5),0 0 0 4000px rgba(0,0,0,.28);z-index:60}
 .FLFkR [role=gridcell]:nth-child(n+5):hover>div[role=presentation]{left:auto!important;right:0}
 .FLFkR:nth-last-child(-n+2) [role=gridcell]:hover>div[role=presentation]{top:auto!important;bottom:0}
 .FLFkR [role=gridcell]:hover>div[role=presentation]:has([data-eventid])>*{position:relative!important;top:auto!important;left:auto!important;width:100%!important;height:auto!important;margin:0 0 2px!important;padding:0!important}
