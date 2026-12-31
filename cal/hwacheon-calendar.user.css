@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         화천 구글 캘린더
 @namespace    hwacheonetc
-@version      1.0.2
+@version      1.0.3
 @description  넘치는 날에 마우스를 대면 일정이 펼쳐지고, 일정을 오른쪽 클릭하면 완료 버튼이 나옵니다.
 @author       화천이티씨
 @updateURL    https://psk5147-bot.github.io/hwacheon-quote/cal/hwacheon-calendar.user.css
@@ -390,4 +390,12 @@ html,body{height:4000px!important;overflow:hidden!important}
 [role=menu][data-eid] :is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"])::before{content:"✓ 완료 / 완료 취소";color:#fff;font-size:16px;font-weight:700;opacity:1;position:static;border:0;background:none;width:auto;height:auto}
 [role=menu][data-eid] :is([data-color="#C2C2C2"],[data-color][aria-label^="흑연"],[data-color][aria-label^="Graphite"]):hover{background:#0b57d0!important}
 
+/* 일요일 빨강, 토요일 파랑(2027-01-01 사장님). 월간은 자리로 찾으므로 한 주 시작이 일요일이어야 맞다. 오늘 동그라미는 그대로 */
+body{--hw-sun:color-mix(in srgb,#f23a2e 78%,var(--gm3-sys-color-on-surface,#1f1f1f));--hw-sat:color-mix(in srgb,#2b7bff 78%,var(--gm3-sys-color-on-surface,#1f1f1f))}
+.wuX2hf>[role=columnheader]:nth-last-child(7) .EeuFAf,.FLFkR .RCXPcd:nth-child(1):nth-last-child(7)>h2:not(.F262Ye){color:var(--hw-sun)!important}
+.wuX2hf>[role=columnheader]:nth-last-child(7)~[role=columnheader]:last-child .EeuFAf,.FLFkR .RCXPcd:nth-child(7)>h2:not(.F262Ye){color:var(--hw-sat)!important}
+[role=columnheader]>h2[aria-label$="(일요일)"] :is(div,button){color:var(--hw-sun)!important}
+[role=columnheader]>h2[aria-label$="(토요일)"] :is(div,button){color:var(--hw-sat)!important}
+td[data-date]>button[aria-label$=", 일요일"][aria-pressed=false] div{color:var(--hw-sun)!important}
+td[data-date]>button[aria-label$=", 토요일"][aria-pressed=false] div{color:var(--hw-sat)!important}
 }
