@@ -1,7 +1,7 @@
 /* ==UserStyle==
 @name         화천 구글 캘린더
 @namespace    hwacheonetc
-@version      1.0.5
+@version      1.0.6
 @description  넘치는 날에 마우스를 대면 일정이 펼쳐지고, 일정을 오른쪽 클릭하면 완료 버튼이 나옵니다.
 @author       화천이티씨
 @updateURL    https://psk5147-bot.github.io/hwacheon-quote/cal/hwacheon-calendar.user.css
@@ -398,4 +398,11 @@ body{--hw-sun:light-dark(#f00000,#ff4d40);--hw-sat:light-dark(#0050ff,#5c9bff)}
 [role=columnheader]>h2[aria-label$="(토요일)"] :is(div,button){color:var(--hw-sat)!important;font-weight:800!important}
 td[data-date]>button[aria-label$=", 일요일"][aria-pressed=false] div{color:var(--hw-sun)!important;font-weight:800!important}
 td[data-date]>button[aria-label$=", 토요일"][aria-pressed=false] div{color:var(--hw-sat)!important;font-weight:800!important}
+/* 펼친 목록에서 집어 끌 때 한 주씩 밀리던 것 막기(2027-01-02): 집는 순간 첫 줄 판정 칸을 그 일정의 줄에 맞춤 */
+body:not(:has(.CLKmPd)) .kbf0gd:has(>.FLFkR:nth-child(1 of .FLFkR)>.T3BIT [role=gridcell] [data-eventchip]:active)>.FLFkR:nth-child(1 of .FLFkR)>.sLvTye{top:-4000px!important;bottom:auto!important;height:8000px!important}
+body:not(:has(.CLKmPd)) .kbf0gd:has(>.FLFkR:nth-child(2 of .FLFkR)>.T3BIT [role=gridcell] [data-eventchip]:active)>.FLFkR:nth-child(1 of .FLFkR)>.sLvTye{top:-12000px!important;bottom:auto!important;height:8000px!important}
+body:not(:has(.CLKmPd)) .kbf0gd:has(>.FLFkR:nth-child(3 of .FLFkR)>.T3BIT [role=gridcell] [data-eventchip]:active)>.FLFkR:nth-child(1 of .FLFkR)>.sLvTye{top:-20000px!important;bottom:auto!important;height:8000px!important}
+body:not(:has(.CLKmPd)) .kbf0gd:has(>.FLFkR:nth-child(4 of .FLFkR)>.T3BIT [role=gridcell] [data-eventchip]:active)>.FLFkR:nth-child(1 of .FLFkR)>.sLvTye{top:-28000px!important;bottom:auto!important;height:8000px!important}
+body:not(:has(.CLKmPd)) .kbf0gd:has(>.FLFkR:nth-child(5 of .FLFkR)>.T3BIT [role=gridcell] [data-eventchip]:active)>.FLFkR:nth-child(1 of .FLFkR)>.sLvTye{top:-36000px!important;bottom:auto!important;height:8000px!important}
+body:not(:has(.CLKmPd)) .kbf0gd:has(>.FLFkR:nth-child(6 of .FLFkR)>.T3BIT [role=gridcell] [data-eventchip]:active)>.FLFkR:nth-child(1 of .FLFkR)>.sLvTye{top:-44000px!important;bottom:auto!important;height:8000px!important}
 }
